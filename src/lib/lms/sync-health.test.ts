@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeSyncHealth, type SyncRun } from "./sync-health";
+import { describeSyncFailure, describeSyncHealth, type SyncRun } from "./sync-health";
 
 const now = new Date("2026-10-22T12:00:00Z");
 const run = (status: string, finishedHoursAgo: number | null, startedHoursAgo = finishedHoursAgo ?? 0): SyncRun => ({
@@ -71,5 +71,16 @@ describe("sync health separates failures from data completeness", () => {
     const health = describeSyncHealth([at("Imported 49 assessment(s), 0 marks, and 0 feedback records. Nexus returned data in a shape the sync could not read (get_grades); marks may be missing until the reader is updated. No marks were read although 6 released LMS mark(s) are stored; stored marks were kept. 7 record(s) without a course are held for review; 0 read operation(s) failed.")], now);
     expect(health.level).toBe("warning");
     expect(health.warnings[0]).toContain("No marks were read although 6 released LMS mark(s) are stored");
+  });
+});
+
+describe("failed sync messages", () => {
+  it("names an expired or revoked token and what to do", () => {
+    expect(describeSyncFailure(new Error("Mesa MCP request failed (HTTP 401)."))).toContain("Nexus refused the access token (HTTP 401)");
+    expect(describeSyncFailure(new Error("Mesa MCP handshake notification failed (HTTP 403)."))).toContain("update NEXUS_MCP_TOKEN in Vercel");
+  });
+  it("keeps other reasons visible", () => {
+    expect(describeSyncFailure(new Error("Mesa MCP request failed (HTTP 503)."))).toContain("server error (HTTP 503)");
+    expect(describeSyncFailure(new Error("Mesa MCP did not complete its protocol handshake."))).toBe("LMS sync failed: Mesa MCP did not complete its protocol handshake. Existing records were kept; check the connector and try again.");
   });
 });

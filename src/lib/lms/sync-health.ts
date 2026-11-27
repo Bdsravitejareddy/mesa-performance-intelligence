@@ -64,3 +64,14 @@ function readsAllSucceeded(message: string | null) {
 function minutesSince(iso: string, now: Date) {
   return (now.getTime() - new Date(iso).getTime()) / 60000;
 }
+
+// What a failed sync records: the connector's own reason (it never contains the token), with what to do about it.
+export function describeSyncFailure(error: unknown): string {
+  const reason = error instanceof Error ? error.message.slice(0, 200).replace(/\.$/, "") : "";
+  const status = Number(/HTTP (\d{3})/.exec(reason)?.[1] ?? 0);
+  if (status === 401 || status === 403) return `LMS sync failed: Nexus refused the access token (HTTP ${status}). It has probably expired or been revoked — create a new token in Nexus and update NEXUS_MCP_TOKEN in Vercel. Existing records were kept.`;
+  if (status === 429) return "LMS sync failed: Nexus asked the sync to slow down (HTTP 429). It will retry tomorrow; existing records were kept.";
+  if (status >= 500) return `LMS sync failed: Nexus had a server error (HTTP ${status}). It will retry tomorrow; existing records were kept.`;
+  if (/not configured/i.test(reason)) return "LMS sync failed: NEXUS_MCP_TOKEN is not set in Vercel. Existing records were kept.";
+  return `LMS sync failed${reason ? `: ${reason}` : ""}. Existing records were kept; check the connector and try again.`;
+}

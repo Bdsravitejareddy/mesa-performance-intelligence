@@ -1,4 +1,5 @@
 import "server-only";
+import { describeSyncFailure } from "./sync-health";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAllowedEmails } from "@/lib/supabase/config";
@@ -233,7 +234,7 @@ export async function syncMesaLms(): Promise<SyncResult> {
     try { summary.competencySnapshots = await recordCompetencySnapshots(client, ownerId); } catch { summary.competencySnapshots = null; }
     return summary;
   } catch (error) {
-    await client.from("sync_runs").update({ status: "failed", finished_at: new Date().toISOString(), message: "LMS sync failed. Check connector configuration and try again." }).eq("id", run.id).eq("user_id", ownerId);
+    await client.from("sync_runs").update({ status: "failed", finished_at: new Date().toISOString(), message: describeSyncFailure(error) }).eq("id", run.id).eq("user_id", ownerId);
     throw error instanceof Error ? error : new Error("LMS sync failed.");
   }
 }
