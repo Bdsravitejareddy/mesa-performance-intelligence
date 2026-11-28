@@ -236,7 +236,7 @@ html,body{background:var(--paper);color:var(--ink);font-family:Arial,'Helvetica 
 .lx-kicker{font:500 13px Arial,'Helvetica Neue',Helvetica,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#f3d58f}
 .lx-copy h1{font:800 clamp(48px,7vw,104px)/.92 Arial,'Helvetica Neue',Helvetica,sans-serif;letter-spacing:-.05em;margin:18px 0 20px;text-shadow:0 4px 40px rgba(0,0,0,.3);animation:heroRise 1s cubic-bezier(.2,.7,.2,1) both}
 .lx-copy>p{max-width:500px;font-size:16px;line-height:1.6;color:rgba(246,245,241,.82);animation:heroRise 1s .15s cubic-bezier(.2,.7,.2,1) both}
-.rotating-word{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}.rotating-word-inner{display:inline-block;background:linear-gradient(100deg,#fff1c9,#f3c86b 45%,#a9c98f);-webkit-background-clip:text;background-clip:text;color:transparent;animation:wordIn .6s cubic-bezier(.2,.7,.2,1) both}
+.rotating-word{display:inline-grid;overflow:hidden;vertical-align:bottom;white-space:nowrap;margin:0 -.14em -.2em 0}.rotating-word>*{grid-area:1/1;padding:0 .14em .2em 0}.rotating-word-sizer{visibility:hidden}.rotating-word-inner{display:inline-block;background:linear-gradient(100deg,#fff1c9,#f3c86b 45%,#a9c98f);-webkit-background-clip:text;background-clip:text;color:transparent;animation:wordIn .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes wordIn{from{opacity:0;transform:translateY(60%);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 .lx-features{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;gap:10px;animation:heroRise 1s .3s cubic-bezier(.2,.7,.2,1) both}.lx-features li{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(18,28,20,.35);border:1px solid rgba(246,245,241,.14);backdrop-filter:blur(10px)}.lx-features svg{color:#f3d58f}.lx-features span{display:flex;flex-direction:column}.lx-features b{font-size:14px}.lx-features small{font-size:12px;color:rgba(246,245,241,.6)}
 .lx-visual{position:absolute;right:clamp(360px,34vw,560px);top:50%;width:min(36vw,520px);transform:translateY(-50%);opacity:.9;pointer-events:none}
@@ -325,7 +325,9 @@ html,body{background:var(--paper);color:var(--ink);font-family:Arial,'Helvetica 
 .glass-ui .overview-hero h1 .rotating-word,.glass-ui .overview-hero h1 em{font-style:italic}
 .glass-ui .panel-heading h2{letter-spacing:-.01em}
 .glass-ui .ring-copy strong{font-family:var(--serif);font-weight:700;font-size:36px;letter-spacing:0}
-.lx-copy h1{font:700 clamp(56px,8vw,124px)/.9 Arial,'Helvetica Neue',Helvetica,sans-serif;letter-spacing:-.01em}
+.lx-copy{container-type:inline-size}
+/* Capped by the column width so the longest rotating word ("next moves.") always fits on one line. */
+.lx-copy h1{font:700 min(clamp(44px,8vw,124px),16.5cqi)/.9 Arial,'Helvetica Neue',Helvetica,sans-serif;letter-spacing:-.01em}
 .lx-copy h1 .rotating-word{font-style:italic}
 .lx-card{backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 30px 70px -20px rgba(0,0,0,.45);border-radius:28px}
 
@@ -836,8 +838,11 @@ html[data-story-enter="from-below"] .main-content{animation:storyDrop .28s cubic
 
 /* Guest sessions: a quiet sign-in option and a banner that says changes are undone on sign-out. */
 .guest-login { margin-top: 14px; }
-.guest-login > summary { cursor: pointer; font-size: .9rem; opacity: .8; }
+.guest-login > summary { cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 16px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; font-size: 15.5px; font-weight: 600; list-style: none; transition: background .2s; }
+.guest-login > summary::-webkit-details-marker { display: none; }
+.guest-login > summary:hover { background: rgba(255,255,255,.1); }
 .guest-login[open] > summary { margin-bottom: 10px; }
+.guest-login .login-submit { min-height: 52px; font-size: 16px; }
 .guest-banner form { margin-left: auto; }
 .guest-signout { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
 

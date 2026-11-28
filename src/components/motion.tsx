@@ -108,7 +108,12 @@ export function RotatingWord({ words, intervalMs = 2600 }: { words: string[]; in
   }, [words.length, intervalMs]);
   // Decorative: the heading carries the full sentence for screen readers, so this is hidden from them and never
   // re-announced on every change.
-  return <span className="rotating-word" aria-hidden="true"><span key={index} className="rotating-word-inner">{words[index]}</span></span>;
+  // Every word sits invisibly in the same cell, so the box is always as wide as the longest word and the heading
+  // never reflows (or jumps) when the word changes.
+  return <span className="rotating-word" aria-hidden="true">
+    {words.map((word) => <span key={`size-${word}`} className="rotating-word-sizer">{word}</span>)}
+    <span key={index} className="rotating-word-inner">{words[index]}</span>
+  </span>;
 }
 
 // Cards light up under the cursor: sets --mx/--my on the hovered card for a radial highlight.
