@@ -14,6 +14,8 @@ import { FACTORS, loadGlance } from "@/lib/profile/glance";
 import { netSummary } from "@/lib/profile/net-summary";
 import { hasSupabaseConfig } from "@/lib/supabase/config";
 import { FACTOR_LABELS, FACTOR_READINGS } from "@/lib/tests/personality";
+import { TraitGuideSection } from "@/components/trait-guide";
+import { traitCards } from "@/lib/profile/trait-guide";
 import { BASIS, FACTOR_RESEARCH, READING_CAVEAT, STUDIES } from "@/lib/tests/research";
 
 // A citation that links to the paper (DOI) or source.
@@ -56,6 +58,8 @@ export default async function TestsPage() {
         caption={glance.reasoning.length ? "% correct on your latest attempt at each level." : "Take a reasoning test to draw this."} />
       <SkillsRadar skills={glance.skills} aiDate={glance.aiViewDate} />
     </section>}
+
+    {glance && <TraitGuideSection cards={traitCards(glance)} />}
 
     {glance && <section className="content-panel" aria-label="Personality, two readings">
       <div className="panel-head"><h2>Personality, two readings</h2><ContextReadingRefresh hasReading={Boolean(glance.context)} /></div>

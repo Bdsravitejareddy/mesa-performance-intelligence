@@ -945,3 +945,15 @@ html[data-story-enter="from-below"] .main-content{animation:storyDrop .28s cubic
 .story-ai-only{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--amber)}.story-skill-link{margin-top:6px;font-size:12px}
 .role-requirements li.req-unmapped{opacity:.8}.career-tools{margin-top:18px}.career-tools>summary{cursor:pointer;font-weight:700;color:var(--mint)}.career-tools .section-two-column{margin-top:12px}
 .roadmap-reason{display:block;margin-top:4px;color:var(--ink-2)}.roadmap-formula{margin-top:4px}.roadmap-formula summary{cursor:pointer;font-size:12px;color:var(--muted)}.roadmap-formula small{display:block;margin-top:4px;color:var(--muted)}
+
+/* Personality in practice: one card per trait, research-linked. */
+.trait-guide-frame{margin:0 0 16px;padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:1.55}
+.trait-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--gap-block,16px);align-items:start}
+.trait-guide-card{display:grid;gap:8px;padding:var(--pad,18px);border-radius:var(--radius,16px);background:rgba(255,255,255,.45);border:1px solid rgba(18,20,18,.08)}
+.trait-guide-card header{display:grid;gap:2px}.trait-guide-card h3{margin:0;font-size:18px}.trait-guide-card header small{color:var(--muted,#5f625c)}
+.trait-guide-card .trait-guide-tentative{font-style:italic}
+.trait-guide-looks{margin:0;font-size:15px;line-height:1.6}
+.trait-guide-card h4{margin:6px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5f625c)}
+.trait-guide-card ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.55}
+.trait-guide-try{margin-top:4px;padding:10px 12px;border-radius:12px;background:rgba(243,200,107,.16)}.trait-guide-try p{margin:4px 0 0;font-size:14px;line-height:1.55}
+.cite-inline{font-size:12px;color:var(--muted,#5f625c);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;white-space:nowrap}
