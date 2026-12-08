@@ -1,7 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { endExpiredGuests } from "@/lib/guest";
-import { refreshBriefs, refreshExtras, refreshProjects, refreshSkillView } from "@/lib/refresh/extras";
+import { refreshBriefs, refreshExtras, refreshProjects, refreshSkillView, refreshSwotStage } from "@/lib/refresh/extras";
 import { handOffNow } from "@/lib/grading/chain";
 
 export const maxDuration = 300;
@@ -14,12 +14,16 @@ export async function POST(request: NextRequest) {
   const pass = Math.max(1, Number(request.nextUrl.searchParams.get("pass") ?? 1) || 1);
   // Stages run one after another, each on its own invocation, so every stage reads what the one before it wrote:
   // feedback and behaviour readings → project evaluations (chained until done) → the AI skill view → the overview
-  // summaries. Running them side by side meant the overview and skill view read yesterday's analyses.
+  // summaries → SWOT. Running them side by side meant the overview and skill view read yesterday's analyses.
   if (stage === "skills") after(async () => {
     await refreshSkillView(createAdminClient()).catch(() => undefined);
     await handOffNow("/api/cron/refresh?stage=briefs");
   });
-  else if (stage === "briefs") after(async () => { await refreshBriefs(createAdminClient()).catch(() => 0); });
+  else if (stage === "briefs") after(async () => {
+    await refreshBriefs(createAdminClient()).catch(() => 0);
+    await handOffNow("/api/cron/refresh?stage=swot");
+  });
+  else if (stage === "swot") after(async () => { await refreshSwotStage(createAdminClient()).catch(() => false); });
   else if (stage === "projects") after(async () => {
     const result = await refreshProjects(createAdminClient()).catch(() => ({ skipped: 0 }));
     // Keep going while projects were left for lack of time (at most five passes), then move on.

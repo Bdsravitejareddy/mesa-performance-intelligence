@@ -7,6 +7,7 @@ import { isProviderConfigured } from "@/lib/ai/settings";
 import { runAiSkillView } from "@/lib/profile/skills";
 import { rebuildFeedbackItems } from "@/lib/feedback/repository";
 import { generateOverviewBrief } from "@/lib/insights/overview-brief";
+import { refreshSwot } from "@/lib/insights/swot-load";
 import type { TermChoice } from "@/lib/term";
 
 // The last stage of the daily (or manual) refresh, after the LMS sync and grading: re-read GitHub, evaluate
@@ -54,4 +55,12 @@ export async function refreshBriefs(admin: SupabaseClient): Promise<number> {
     try { if (await generateOverviewBrief(admin, owner.user_id as string, term)) written += 1; } catch { /* a term without figures is skipped */ }
   }
   return written;
+}
+
+// SWOT, after the overview summaries and on its own invocation (its write-up can take minutes). It reads the same
+// refreshed grades and skills; before this it was only rebuilt when its page was opened.
+export async function refreshSwotStage(admin: SupabaseClient): Promise<boolean> {
+  const { data: owner } = await admin.from("sync_runs").select("user_id").order("started_at", { ascending: false }).limit(1).maybeSingle();
+  if (!owner || !isProviderConfigured()) return false;
+  return refreshSwot(admin, owner.user_id as string);
 }
