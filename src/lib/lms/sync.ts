@@ -14,9 +14,10 @@ import { extractPdfPages, extractPptxSlides } from "@/lib/documents";
 import { extractDocxPages, extractXlsxSheets } from "@/lib/office-documents";
 import { toAssessmentRow, toSubmissionRow } from "./records";
 import { assignmentDetailArguments, selectAssignmentReadTools, toolArgumentVariants } from "./tool-selection";
+import { retireReposts } from "./reposts";
 import { messageArguments, normalizeMessages, selectMessageTools } from "./messages";
 
-type SyncResult = { status: "succeeded" | "partial"; runId: string; courses: number; assessments: number; submissions: number; marks: number; feedback: number; message: string; competencySnapshots?: number | null; briefs?: number; terms?: number; messages?: number | null; reportCards?: number | null };
+type SyncResult = { status: "succeeded" | "partial"; runId: string; courses: number; assessments: number; submissions: number; marks: number; feedback: number; message: string; competencySnapshots?: number | null; briefs?: number; terms?: number; messages?: number | null; reportCards?: number | null; reposts?: number };
 
 async function workspaceMembers(client: SupabaseClient): Promise<string[]> {
   const emails = new Set(getAllowedEmails());
@@ -217,6 +218,8 @@ export async function syncMesaLms(): Promise<SyncResult> {
     const summary: SyncResult = { status: hasPartialData ? "partial" : "succeeded", runId: run.id, courses: counts.courses, assessments: counts.assessments, submissions: counts.submissions, marks: counts.marks, feedback: counts.feedback, message: hasPartialData ? `Imported ${counts.assessments} assessment(s), ${counts.marks} marks, and ${counts.feedback} feedback records. ${problems.join(" ")}${problems.length ? " " : ""}${counts.resolvedUnassigned ? `${counts.resolvedUnassigned} course-less record(s) were filed by title or member confirmation; ` : ""}${counts.skipped} record(s) without a course are held for review; ${failedReads} read operation(s) failed.` : `Synced ${counts.assessments} assessments, ${counts.marks} marks, and ${counts.feedback} feedback records.${counts.skipped ? ` ${counts.skipped} assignment(s) need course mapping.` : ""} Scores are converted to the 0–100 scale, and original LMS marks are retained.` };
     const { error } = await client.from("sync_runs").update({ status: summary.status, finished_at: new Date().toISOString(), message: summary.message }).eq("id", run.id).eq("user_id", ownerId);
     if (error) throw new Error("Sync status could not be saved.");
+    // Only when every read succeeded: then an assignment missing from the reply really was removed on Nexus.
+    if (!hasPartialData) { try { summary.reposts = await retireReposts(client, records); } catch { summary.reposts = 0; } }
     // Terms (Pre-Term, Term 1, Term 2) and course dates from the read-only course list.
     const courseListTool = availableTools.find((tool) => tool.name.toLowerCase().replace(/[^a-z]/g, "") === "listcourses");
     if (courseListTool) {

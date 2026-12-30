@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/grading",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/refresh?stage=swot",
+      "schedule": "0 5 * * *"
     }
   ],
   "regions": [
